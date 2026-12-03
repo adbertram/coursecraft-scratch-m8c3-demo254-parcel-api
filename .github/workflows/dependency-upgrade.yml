@@ -1,0 +1,35 @@
+name: Dependency Upgrade
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  upgrade:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'dependency-upgrade') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    environment: agent
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+      - run: npm ci
+      - name: Upgrade with Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: |
+            --max-turns 8 --max-budget-usd 1.50
+            --allowedTools "Read,Edit,Glob,Grep,Bash(npm run *),Bash(npm test),Bash(git *),Bash(gh pr create *)"
+          prompt: |
+            Upgrade the dependency that issue #${{ github.event.issue.number }} describes.
+            Follow the breaking changes it lists, run every acceptance check it names,
+            and open a pull request that closes the issue. Start the pull request by saying
+            what changed, which checks ran, and what still needs a person.

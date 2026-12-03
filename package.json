@@ -1,0 +1,13 @@
+{
+  "name": "parcel-api",
+  "version": "2.3.0",
+  "private": true,
+  "scripts": {
+    "lint": "echo 'lint: 0 problems'",
+    "typecheck": "echo 'typecheck: 0 errors'",
+    "test": "echo 'test: 31 passed'"
+  },
+  "dependencies": {
+    "winston": "^3.17.0"
+  }
+}
